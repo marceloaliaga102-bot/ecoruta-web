@@ -1,5 +1,7 @@
 # EcoRuta — versión web
 
+**Demo en vivo:** https://ecoruta-web.vercel.app/
+
 Port completo de la app Android **EcoRuta** (APK `ecoruta-optimizada.apk`) a una aplicación web instalable. Calcula alternativas de movilidad para tus trayectos en Lima y las compara por **tiempo, costo y emisiones estimadas de CO₂**, usando estaciones y tarifas verificadas.
 
 ## Funciones incluidas
@@ -52,6 +54,8 @@ python -m http.server 8080
 Abre `http://localhost:8080`.
 
 ## Despliegue en Vercel
+
+La versión de producción está desplegada en **https://ecoruta-web.vercel.app/** y conectada al repositorio [`marceloaliaga102-bot/ecoruta-web`](https://github.com/marceloaliaga102-bot/ecoruta-web): cada push a `main` genera un nuevo despliegue.
 
 El proyecto no necesita build. En Vercel:
 

@@ -1,8 +1,7 @@
 /* EcoRuta service worker: guarda la interfaz para que abra como app. */
-const VERSION = 'ecoruta-v2';
+const VERSION = 'ecoruta-v3';
 const SHELL = [
   './',
-  './index.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -51,9 +50,9 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(req).then(res => {
         const copy = res.clone();
-        caches.open(VERSION).then(cache => cache.put('./index.html', copy));
+        caches.open(VERSION).then(cache => cache.put('./', copy));
         return res;
-      }).catch(() => caches.match('./index.html'))
+      }).catch(() => caches.match('./'))
     );
     return;
   }
