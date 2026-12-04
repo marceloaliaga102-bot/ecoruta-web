@@ -1,5 +1,5 @@
 /* EcoRuta service worker: guarda la interfaz para que abra como app. */
-const VERSION = 'ecoruta-v3';
+const VERSION = 'ecoruta-v4';
 const SHELL = [
   './',
   './manifest.webmanifest',
