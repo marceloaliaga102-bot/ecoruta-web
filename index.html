@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EcoRuta — Muévete de forma sostenible</title>
+<meta name="description" content="Compara alternativas de movilidad en Lima por tiempo, costo y emisiones estimadas de CO₂, con cobertura verificada de estaciones.">
+<meta name="theme-color" content="#087f5b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EcoRuta">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EcoRuta — Muévete de forma sostenible">
+<meta property="og:description" content="Compara alternativas de movilidad en Lima por tiempo, costo y emisiones estimadas de CO₂, con cobertura verificada de estaciones.">
+<meta property="og:image" content="./icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://nominatim.openstreetmap.org">
+<link rel="preconnect" href="https://routing.openstreetmap.de">
+<link rel="preconnect" href="https://tile.openstreetmap.org">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>try{if(window.EcoRutaNav||window.EcoRutaNative)document.documentElement.classList.add('native-shell')}catch(e){}</script>
+<style>
+:root{--green:#087f5b;--green-dark:#066849;--ink:#102a22;--muted:#64756f;--line:#e1ebe6;--bg:#f6faf7;--white:#fff;--shadow:0 6px 18px #173f2b0a;--radius:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+a{color:var(--green)}
+main{max-width:760px;margin:0 auto;padding:14px 14px calc(88px + env(safe-area-inset-bottom))}
+.section{display:none;animation:fade .25s ease}
+.section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;border:1px solid #bfe8d0;background:#eaf9f0;color:var(--green);border-radius:100px;padding:6px 10px;font-size:.65rem;font-weight:800;letter-spacing:.02em}
+.hero{position:relative;overflow:hidden;text-align:center;border:1px solid #cde9d8;border-radius:22px;padding:26px 18px 22px;background:linear-gradient(165deg,#ffffff 0%,#effaf3 100%);box-shadow:var(--shadow)}
+.hero:before{content:"";position:absolute;left:50%;top:-86px;width:240px;height:240px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#d8f7e6 0%,#eaf9f0 48%,transparent 72%);pointer-events:none}
+.hero>*{position:relative}
+.hero h1{font-size:clamp(1.75rem,6vw,2.25rem);line-height:1.08;letter-spacing:-.045em;margin:10px auto 8px}
+.hero h1 span{color:var(--green)}
+.hero p{font-size:.84rem;line-height:1.65;color:var(--muted);margin:0 auto;max-width:520px}
+.hero-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hero-actions button{border:0;border-radius:11px;background:var(--green);color:#fff;padding:11px 14px;font:700 .8rem inherit;cursor:pointer}
+.hero-actions button.secondary{background:#fff;border:1px solid #cde9d8;color:var(--green-dark)}
+.hint{margin-top:12px;font-size:.72rem;font-weight:700;color:var(--green)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+@keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.section.active .hero{animation:riseIn .45s ease both}
+.section.active .feature{animation:riseIn .45s ease both}
+.section.active .feature:nth-child(1){animation-delay:.06s}
+.section.active .feature:nth-child(2){animation-delay:.12s}
+.section.active .feature:nth-child(3){animation-delay:.18s}
+.block{margin-top:18px}
+.block h2,.section-title{font-size:1.12rem;letter-spacing:-.02em;margin:0 0 6px}
+.block>p{font-size:.83rem;line-height:1.65;color:var(--muted);margin:0 0 14px}
+.features{display:grid;gap:10px}
+.feature{display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:linear-gradient(180deg,#fff,#fbfefc);border:1px solid var(--line);border-radius:18px;padding:15px}
+.feature .ico{width:38px;height:38px;border-radius:12px;background:#eaf9f0;color:var(--green);display:grid;place-items:center;font-size:19px;flex:none}
+.feature h3{font-size:.9rem;margin:0}
+.feature p{font-size:.75rem;line-height:1.6;color:var(--muted);margin:0}
+.notice{font-size:.75rem;line-height:1.7;color:#4d635a}
+.notice summary{cursor:pointer;font-weight:800;color:var(--green);margin-top:8px}
+.notice ul{padding-left:18px;margin:8px 0}
+.notice li{margin:4px 0}
+.footer{text-align:center;font-size:.72rem;color:var(--muted);margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+label.lbl{display:block;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#5c736a;margin-bottom:9px}
+.searchbox{display:flex;align-items:center;gap:9px;background:#f7fbf8;border:1px solid #d9e7de;border-radius:15px;padding:4px 6px 4px 14px;transition:border .2s,box-shadow .2s}
+.searchbox:focus-within{border-color:#7fcaa2;box-shadow:0 0 0 4px #7fcaa226}
+.searchbox span{font-size:1.25rem;color:var(--green)}
+.searchbox input{flex:1;min-width:0;border:0;background:transparent;padding:12px 0;font:inherit;font-size:1rem;color:var(--ink);outline:0}
+.iconbtn{border:0;background:#e9f3ed;color:#527066;width:34px;height:34px;border-radius:10px;font-size:1.2rem;line-height:1;cursor:pointer;flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chips button{border:1px solid #cde9d8;background:#f0faf4;color:#0b6a4a;border-radius:100px;padding:7px 11px;font:700 .72rem inherit;cursor:pointer}
+.chips button:hover{background:#e2f6e9}
+.trip{margin-top:16px;border-top:1px solid #eef3f0;padding-top:14px;display:grid;gap:12px}
+.point{display:flex;align-items:flex-start;gap:11px}
+.pin{width:13px;height:13px;border-radius:50%;margin-top:4px;flex:none;box-shadow:0 0 0 4px #e9f6ee}
+.pin.a{background:var(--green)}
+.pin.b{background:#f59f00;box-shadow:0 0 0 4px #fff3dd}
+.point small{display:block;font-size:.68rem;color:var(--muted);font-weight:700}
+.point strong{display:block;font-size:.84rem;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #eef3f0;font-size:.77rem;color:var(--muted)}
+.meta b{color:var(--ink)}
+.toggle{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
+.toggle input{position:absolute;opacity:0;width:0;height:0}
+.toggle span{width:38px;height:22px;background:#dce8e1;border-radius:100px;position:relative;transition:background .2s;flex:none}
+.toggle span:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px #0002}
+.toggle input:checked+span{background:var(--green)}
+.toggle input:checked+span:after{transform:translateX(16px)}
+.msg{margin-top:12px;padding:11px 13px;border-radius:12px;font-size:.77rem;line-height:1.5}
+.msg:empty{display:none}
+.msg.info{background:#fff8e6;color:#6b4e00;border:1px solid #f3dfa2}
+.msg.ok{background:#effcf3;color:#0a6b49;border:1px solid #b7e8ca}
+.msg.err{background:#fff1f0;color:#8a1f11;border:1px solid #ffc9c4}
+.mapcard{margin-top:16px}
+#map{height:360px;border-radius:20px;border:1px solid var(--line);background:#e8f1eb;box-shadow:var(--shadow);overflow:hidden}
+.map-loading{display:grid;place-items:center;height:100%;font-size:.84rem;color:var(--muted);text-align:center;padding:20px}
+.maphint{text-align:center;font-size:.72rem;color:var(--muted);margin:9px 4px 0}
+.empty{text-align:center;padding:32px 18px;color:var(--muted)}
+.empty .big{font-size:2.5rem}
+.empty h2{color:var(--ink);font-size:1.12rem;margin:10px 0 6px}
+.empty p{margin:0 auto;max-width:430px;font-size:.83rem;line-height:1.6}
+.section-title{margin-top:20px}
+.cards{display:grid;gap:12px}
+.mode{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.mode.best{border:2px solid #45b77c;background:linear-gradient(180deg,#f4fdf7,#fff)}
+.mode .head{display:flex;align-items:center;gap:11px}
+.mode .ico{width:42px;height:42px;border-radius:13px;background:#e9f9ef;display:grid;place-items:center;font-size:21px;flex:none}
+.mode h3{margin:0;font-size:.95rem}
+.mode .head p{margin:2px 0 0;font-size:.69rem;color:var(--muted)}
+.star{margin-left:auto;background:#d8f6e4;color:#086644;border-radius:100px;padding:5px 9px;font-size:.65rem;font-weight:800}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+.values div{background:#f8fbf9;border-radius:12px;padding:10px 8px;text-align:center}
+.values strong{display:block;font-size:1rem;letter-spacing:-.02em}
+.values small{display:block;font-size:.62rem;color:var(--muted);margin-top:2px}
+.dist,.coverage{margin-top:10px;font-size:.74rem;color:var(--muted);line-height:1.5}
+.coverage{color:#0b6a4a;font-weight:600}
+.pros{font-size:.72rem;color:var(--muted);line-height:1.55;margin:9px 0 0}
+.pros b{color:var(--ink)}
+.src{display:inline-block;margin-top:9px;font-size:.69rem;font-weight:700;text-decoration:none;border-bottom:1px dotted #7fcaa2;padding-bottom:1px}
+.unavailable{margin-top:18px;border:1px dashed #d9e7de;border-radius:18px;padding:13px 15px;background:#fbfdfb}
+.unavailable h3{font-size:.82rem;margin:0 0 8px;color:#5c736a}
+.unavailable ul{margin:0;padding-left:18px;font-size:.74rem;line-height:1.6;color:var(--muted)}
+.unavailable li{margin:4px 0}
+.sources{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.sources summary{cursor:pointer;font-size:.8rem;font-weight:800;color:#34584a}
+.sources-body{font-size:.73rem;line-height:1.65;color:#4d635a;margin-top:12px}
+.sources-body ul{padding-left:18px;margin:8px 0}
+.sources-body li{margin:4px 0}
+.fine{border-top:1px solid #eef3f0;padding-top:10px;margin-top:10px}
+.rec{padding:18px 20px;border-radius:22px;background:linear-gradient(135deg,#087f5b,#12a673);color:#eafff4;box-shadow:0 14px 30px #087f5b30}
+.rec .kick{font-size:.65rem;font-weight:800;letter-spacing:.12em;opacity:.85}
+.rec .main{font-size:1.28rem;font-weight:800;margin:6px 0 4px;color:#fff}
+.rec .stats{font-size:.82rem;opacity:.96}
+.why,.alts{margin-top:14px}
+.why h3,.alts h3{font-size:.92rem;margin:0 0 10px}
+.why ul{margin:0;padding-left:18px;font-size:.79rem;line-height:1.7;color:#4d635a}
+.why li{margin:5px 0}
+.alt{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #eef3f0;font-size:.79rem}
+.alt:first-of-type{border-top:0}
+.alt strong{white-space:nowrap}
+.hidden{display:none!important}
+[hidden]{display:none!important}
+.leaflet-container{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.search-wrap{position:relative}
+.suggest{position:absolute;left:0;right:0;top:calc(100% + 7px);z-index:25;background:#fff;border:1px solid #d9e7de;border-radius:16px;box-shadow:0 18px 38px #102a2224;overflow:hidden;animation:suggestIn .2s ease both}
+.suggest-head{padding:9px 13px 7px;font-size:.65rem;font-weight:800;letter-spacing:.08em;color:#6d8a7c;text-transform:uppercase;border-bottom:1px solid #eef3f0}
+.suggest-item{display:flex;align-items:flex-start;gap:10px;width:100%;border:0;border-bottom:1px solid #eef3f0;background:#fff;text-align:left;padding:11px 13px;cursor:pointer;font:inherit;animation:suggestItem .28s ease both}
+.suggest-item:nth-child(2){animation-delay:.025s}.suggest-item:nth-child(3){animation-delay:.05s}.suggest-item:nth-child(4){animation-delay:.075s}.suggest-item:nth-child(5){animation-delay:.1s}.suggest-item:nth-child(6){animation-delay:.125s}
+.suggest-item:hover,.suggest-item.active{background:#edfaf3}
+.suggest-item .s-ico{width:30px;height:30px;border-radius:9px;background:#e8f7ee;display:grid;place-items:center;font-size:15px;flex:none}
+.suggest-item strong{display:block;font-size:.8rem;line-height:1.35;font-weight:700;color:var(--ink)}
+.suggest-item small{display:block;font-size:.66rem;line-height:1.45;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.suggest-empty,.suggest-loading{padding:13px;text-align:center;font-size:.76rem;color:var(--muted)}
+@keyframes suggestIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+@keyframes suggestItem{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+/* ---------- Estructura de la app web ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:#fffdfc;border-bottom:1px solid #e1ebe6;box-shadow:0 2px 12px #173f2b08;padding-top:env(safe-area-inset-top)}
+.topbar-inner{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:9px 14px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit}
+.brand-logo{width:38px;height:38px;border-radius:12px;border:1px solid #d6ecdf;background:#fff;object-fit:cover;padding:2px;flex:none}
+.brand-name{font-size:1.22rem;font-weight:800;letter-spacing:-.03em;color:#066849;white-space:nowrap}
+.brand-tag{display:none;font-size:.68rem;font-weight:600;color:var(--muted);margin-left:2px}
+.guide-btn{margin-left:auto;border:1px solid #cde9d8;background:#f0faf4;color:#0b6a4a;width:34px;height:34px;border-radius:50%;font:800 15px/1 inherit;cursor:pointer;display:grid;place-items:center;flex:none;transition:background .2s,transform .2s}
+.guide-btn:hover{background:#e2f6e9;transform:translateY(-1px)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fffdfc;border-top:1px solid #e1ebe6;box-shadow:0 -6px 22px #173f2b0f;padding-bottom:env(safe-area-inset-bottom)}
+.tabbar-inner{max-width:760px;margin:0 auto;display:flex;gap:4px;padding:6px}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;min-height:48px;border:0;background:transparent;color:#64756f;font:700 12px/1.1 inherit;border-radius:12px;cursor:pointer;white-space:nowrap;padding:7px 2px;transition:background .2s,color .2s}
+.tab:hover{background:#f1f8f4;color:#0b6a4a}
+.tab.active{background:#e8f8ef;color:#087f5b}
+.tab .tab-ico{font-size:15px;line-height:1}
+.tab:active{transform:scale(.98)}
+/* ---------- Estado de ubicación ---------- */
+.locbar{display:flex;align-items:center;gap:10px;background:#f0faf4;border:1px solid #cde9d8;border-radius:14px;padding:9px 10px;margin:0 0 14px;transition:background .2s,border-color .2s}
+.locbar[data-state="warn"]{background:#fff8e6;border-color:#f3dfa2}
+.locbar[data-state="err"]{background:#fff1f0;border-color:#ffc9c4}
+.locbar[data-state="ok"]{background:#effcf3;border-color:#b7e8ca}
+.loc-ico{width:32px;height:32px;border-radius:10px;background:#e2f6e9;display:grid;place-items:center;font-size:16px;flex:none}
+.locbar[data-state="warn"] .loc-ico{background:#fff3d1}
+.locbar[data-state="err"] .loc-ico{background:#ffe1de}
+.loc-copy{flex:1;min-width:0}
+.loc-copy strong{display:block;font-size:.78rem;line-height:1.35;color:var(--ink)}
+.loc-copy small{display:block;font-size:.68rem;line-height:1.45;color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
+.loc-actions{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.loc-actions button{border:0;border-radius:9px;background:var(--green);color:#fff;padding:7px 10px;font:800 .68rem inherit;cursor:pointer;white-space:nowrap}
+.loc-actions button.ghost{background:transparent;color:#0b6a4a;padding:2px 4px;font-weight:700;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px}
+.loc-actions button:active{transform:translateY(1px)}
+/* ---------- Guía rápida (tutorial) ---------- */
+.tutorial{position:fixed;inset:0;z-index:1000;pointer-events:none}
+.tutorial.hidden{display:none}
+.tut-spot{position:fixed;border:2px solid #fff;border-radius:18px;background:transparent;box-shadow:0 0 0 9999px #102a2299,0 0 0 5px #ffffff38;transition:left .25s ease,top .25s ease,width .25s ease,height .25s ease;pointer-events:none}
+.tut-tip{position:fixed;width:min(320px,calc(100vw - 28px));background:#fff;border:1px solid #d9e7de;border-radius:16px;box-shadow:0 18px 48px #0005;padding:14px;pointer-events:auto;animation:tutIn .22s ease both;z-index:1}
+@keyframes tutIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.tut-step{font-size:11px;font-weight:800;letter-spacing:.04em;color:#087f5b}
+.tut-tip h3{font-size:16px;line-height:1.25;margin:5px 0 4px;color:#102a22}
+.tut-tip p{font-size:13px;line-height:1.5;color:#64756f;margin:0}
+.tut-actions{display:flex;align-items:center;gap:6px;margin-top:12px}
+.tut-actions .spacer{flex:1}
+.tut-skip{border:0;background:transparent;color:#5c736a;font:700 12px inherit;padding:8px 6px;border-radius:8px;cursor:pointer}
+.tut-skip:hover{background:#f2f8f4}
+.tut-next{border:0;background:var(--green);color:#fff;font:800 12px inherit;padding:9px 14px;border-radius:10px;cursor:pointer;min-width:76px;transition:background .2s}
+.tut-next:hover{background:var(--green-dark)}
+.guide-link{display:inline-flex;align-items:center;gap:5px;margin-top:7px;border:0;background:transparent;color:var(--green);font:800 .72rem inherit;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;padding:2px}
+.loc-demo{border:0;background:#fff;color:#0b6a4a;border:1px solid #cde9d8;border-radius:8px;padding:6px 8px;font:700 .65rem inherit;cursor:pointer;white-space:nowrap}
+/* En la app Android nativa estas capas ya existen fuera del WebView. */
+.native-shell .topbar,.native-shell .tabbar,.native-shell #tutorial{display:none!important}
+.native-shell main{padding-bottom:22px}
+.native-shell .locbar{display:none!important}
+@media(min-width:640px){
+  .cards{grid-template-columns:1fr 1fr}
+  .features{grid-template-columns:repeat(3,1fr)}
+  .brand-tag{display:inline}
+}
+@media(max-width:380px){
+  .values strong{font-size:.9rem}
+  .tab{font-size:11px;gap:2px;padding:7px 0}
+  .tab .tab-ico{font-size:14px}
+  .brand-name{font-size:1.1rem}
+  .locbar{align-items:flex-start}
+  .loc-actions{margin-top:1px}
+}
+@media(min-width:900px){
+  .tabbar{left:50%;right:auto;bottom:16px;width:min(560px,calc(100vw - 40px));transform:translateX(-50%);border:1px solid #d9e7de;border-radius:18px;padding:5px;box-shadow:0 18px 44px #102a2226}
+  .tabbar-inner{padding:0}
+  main{padding-bottom:108px}
+  .tut-tip{width:320px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+:focus-visible{outline:3px solid #5dbd8d;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#inicio" aria-label="EcoRuta, ir al inicio">
+      <img class="brand-logo" src="logo-mark.png" alt="" width="38" height="38">
+      <span class="brand-name">EcoRuta</span>
+      <span class="brand-tag">Transporte sostenible</span>
+    </a>
+    <button type="button" class="guide-btn" id="guideBtn" aria-label="Ver la guía rápida" title="Guía rápida">?</button>
+  </div>
+</header>
+<main>
+  <!-- ================= INICIO ================= -->
+  <section id="inicio" class="section active">
+    <header class="hero">
+      <div class="eyebrow">🌱 MOVILIDAD SOSTENIBLE EN LIMA</div>
+      <h1>Muévete mejor.<br><span>Respira futuro.</span></h1>
+      <p>Compara alternativas para tus trayectos diarios en Lima según tiempo, costo y emisiones estimadas de CO₂. Elige la ruta que mejor se adapte a ti y al planeta.</p>
+      <div class="hero-actions">
+        <button type="button" data-goto="adonde">Planificar mi ruta →</button>
+        <button type="button" class="secondary" data-scroll="como-funciona">Conoce EcoRuta</button>
+      </div>
+    </header>
+
+    <div class="block" id="como-funciona">
+      <h2>Movilidad con mejores decisiones</h2>
+      <p>EcoRuta pone en perspectiva los factores que importan para tu viaje y te ayuda a elegir con información clara.</p>
+      <div class="features">
+        <article class="feature"><div class="ico">⏱️</div><div><h3>Compara el tiempo</h3><p>Consulta duraciones orientativas para cada medio. El tiempo real puede cambiar por tráfico, esperas y condiciones de la ruta.</p></div></article>
+        <article class="feature"><div class="ico">💰</div><div><h3>Entiende el costo</h3><p>Ajusta tarifas y gastos según tu realidad. Los valores se pueden modificar antes de comparar alternativas.</p></div></article>
+        <article class="feature"><div class="ico">🌿</div><div><h3>Reduce tu huella</h3><p>Observa emisiones aproximadas por trayecto y considera opciones de menor impacto cuando sean prácticas para ti.</p></div></article>
+      </div>
+    </div>
+
+    <div class="block card notice">
+      <strong>Sobre las estimaciones:</strong> los tiempos de transporte público son orientativos (distancia ÷ velocidad promedio + espera) y no incluyen tráfico en vivo; la caminata y la bicicleta usan rutas reales de OpenStreetMap mediante OSRM. El costo y el CO₂e se muestran por pasajero para todo el trayecto. Bicicleta y caminata cuentan S/ 0 y 0 kg de emisiones directas. Los factores de CO₂e provienen de flotas del Reino Unido (DEFRA) y son proxies, no cifras oficiales de Lima. <b>Solo se recomienda un medio si hay estaciones verificadas cerca de tu origen y de tu destino.</b>
+      <details class="sources">
+        <summary><strong>Fórmulas y fuentes</strong></summary>
+        <div class="sources-body">
+          <ul>
+            <li>Tiempo (min) = distancia ÷ velocidad × 60 + espera.</li>
+            <li>Costo transporte público = tarifa por viaje × número de viajes.</li>
+            <li>CO₂e por pasajero = factor kg/pasajero-km × km.</li>
+            <li>Recomendación = menor puntaje ponderado de tiempo, costo y CO₂e normalizados (0 a 1) entre alternativas prácticas, con tarifa oficial y cobertura verificada. Pesos: 40/30/30.</li>
+            <li>Tarifas: Metro Línea 1 S/ 1.50 (<a href="https://www.lineauno.pe/tarifas" target="_blank" rel="noopener noreferrer">Línea 1</a>) · Metropolitano S/ 3.20 (<a href="https://www.gob.pe/institucion/atu/noticias/1451572-mtc-atu-inicia-pruebas-de-calibracion-de-equipos-con-pasajeros-en-la-conexion-del-metropolitano-por-la-via-expresa-grau" target="_blank" rel="noopener noreferrer">ATU, oct 2026</a>).</li>
+            <li>Estaciones: datos de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, verificadas 18 nov 2026. <a href="https://wiki.openstreetmap.org/wiki/ES:Metro_de_Lima" target="_blank" rel="noopener noreferrer">Lista L1</a>.</li>
+          </ul>
+          <p class="fine">No se recomienda taxi, auto particular ni bus convencional porque no existe una tarifa oficial única y sus precios dependen del operador, del tramo o del tráfico. Tampoco se recomiendan corredores complementarios en esta versión al no contar con datos públicos verificables de cobertura estación por estación.</p>
+        </div>
+      </details>
+    </div>
+
+    <footer class="footer">© EcoRuta · Proyecto académico de movilidad sostenible · Lima, Perú<br><button type="button" class="guide-link" data-guide>Ver guía rápida de la app</button></footer>
+  </section>
+
+  <!-- ================= ADÓNDE VAS ================= -->
+  <section id="adonde" class="section">
+    <div class="card">
+      <div class="locbar" id="locbar" data-state="idle" role="status" aria-live="polite">
+        <span class="loc-ico" aria-hidden="true">📍</span>
+        <div class="loc-copy">
+          <strong id="locTitle">Activa tu ubicación</strong>
+          <small id="locText">Usa tu posición real como origen del viaje.</small>
+        </div>
+        <div class="loc-actions">
+          <button type="button" id="locBtn">Activar GPS</button>
+          <button type="button" id="locDemo" class="ghost hidden">Usar Lima Centro (demo)</button>
+        </div>
+      </div>
+      <label class="lbl" for="destination">Destino</label>
+      <div class="search-wrap">
+        <div class="searchbox">
+          <span aria-hidden="true">⌕</span>
+          <input id="destination" autocomplete="off" placeholder="Escribe un lugar: Plaza, UNMSM, Miraflores…" aria-label="Destino" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false">
+          <button class="iconbtn" type="button" id="clearDest" aria-label="Borrar destino">×</button>
+        </div>
+        <div id="suggest" class="suggest hidden" role="listbox" aria-label="Sugerencias de lugares"></div>
+      </div>
+      <div class="chips" id="chips">
+        <button type="button" data-dest="Plaza Mayor de Lima, Lima">Plaza Mayor</button>
+        <button type="button" data-dest="UNMSM, Lima">UNMSM</button>
+        <button type="button" data-dest="Miraflores, Lima">Miraflores</button>
+      </div>
+
+      <div class="trip">
+        <div class="point"><span class="pin a"></span><div><small>Desde · tu ubicación real</small><strong id="originText">Activa tu ubicación</strong></div></div>
+        <div class="point"><span class="pin b"></span><div><small>Hasta</small><strong id="destText">Todavía no elegiste destino</strong></div></div>
+      </div>
+
+      <div class="meta">
+        <span id="distText">Distancia: <b>—</b></span>
+        <label class="toggle"><input type="checkbox" id="roundTrip"><span></span> Ida y vuelta</label>
+      </div>
+      <input type="hidden" id="origin">
+      <input type="hidden" id="distance">
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="mapcard">
+      <div id="map"><div class="map-loading">Cargando mapa…</div></div>
+      <p class="maphint">Toca el mapa para elegir destino. Arrastra el marcador para ajustarlo.</p>
+    </div>
+
+    <div id="emptyAdonde" class="empty">
+      <div class="big" aria-hidden="true">🧭</div>
+      <h2>Tu ruta aparecerá aquí</h2>
+      <p>Escribe un destino, elige una sugerencia o toca el mapa. La distancia y las opciones se calculan solas.</p>
+    </div>
+
+    <div id="routeResults" class="hidden">
+      <div class="section-title">Alternativas para tu trayecto</div>
+      <div class="cards" id="cards"></div>
+      <div class="unavailable" id="unavailable"></div>
+    </div>
+  </section>
+
+  <!-- ================= RECOMENDACIONES ================= -->
+  <section id="recomendaciones" class="section">
+    <div id="emptyRec" class="empty">
+      <div class="big" aria-hidden="true">💡</div>
+      <h2>Aún no hay recomendación</h2>
+      <p>Cuando elijas un destino en «Adónde vas», aquí verás qué transporte conviene más y el motivo.</p>
+    </div>
+
+    <div id="recPanel" class="hidden">
+      <div class="rec" id="rec"></div>
+      <div class="card why">
+        <h3>¿Por qué esta opción?</h3>
+        <ul id="why"></ul>
+      </div>
+      <div class="card alts">
+        <h3>Otras alternativas</h3>
+        <div id="alts"></div>
+      </div>
+      <p class="maphint">La recomendación es una guía con datos publicados y estaciones verificadas; no es un itinerario en tiempo real.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Navegación principal">
+  <div class="tabbar-inner">
+    <button type="button" class="tab active" id="navInicio" data-goto="inicio" aria-current="page"><span class="tab-ico" aria-hidden="true">🏠</span><span>Inicio</span></button>
+    <button type="button" class="tab" id="navAdonde" data-goto="adonde"><span class="tab-ico" aria-hidden="true">🧭</span><span>Adónde vas</span></button>
+    <button type="button" class="tab" id="navRecomendaciones" data-goto="recomendaciones"><span class="tab-ico" aria-hidden="true">💡</span><span>Recomendaciones</span></button>
+  </div>
+</nav>
+
+<div class="tutorial hidden" id="tutorial" aria-live="polite">
+  <div class="tut-spot" id="tutSpot" aria-hidden="true"></div>
+  <div class="tut-tip" id="tutTip" role="dialog" aria-modal="false" aria-labelledby="tutTitle" aria-describedby="tutText">
+    <div class="tut-step" id="tutStep">1 de 7</div>
+    <h3 id="tutTitle">Inicio</h3>
+    <p id="tutText"></p>
+    <div class="tut-actions">
+      <button type="button" class="tut-skip" id="tutSkip">Omitir</button>
+      <span class="spacer"></span>
+      <button type="button" class="tut-next" id="tutNext">Siguiente</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   EcoRuta — datos verificados, sin clave de pago
+   GPS: bridge nativo Android / navigator.geolocation (web)
+   Direcciones: Nominatim (OpenStreetMap)
+   Rutas reales: OSRM (foot, bike) sobre OpenStreetMap
+   Tarifas: ATU, Línea 1 y operadores (ver fuentes en Inicio)
+   Cobertura: estaciones reales de OpenStreetMap
+   ============================================================ */
+const LIMA={lat:-12.0464,lng:-77.0428};
+const NOMINATIM='https://nominatim.openstreetmap.org/';
+const OSRM={
+  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/',
+  foot:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/'
+};
+const OSRM_FALLBACK='https://router.project-osrm.org/route/v1/driving/';
+
+const SRC={
+  metro:'https://www.lineauno.pe/tarifas',
+  metropl:'https://www.gob.pe/institucion/atu/noticias/1451572-mtc-atu-inicia-pruebas-de-calibracion-de-equipos-con-pasajeros-en-la-conexion-del-metropolitano-por-la-via-expresa-grau'
+};
+
+/* Estaciones reales (lat, lng, nombre) — OpenStreetMap, verificadas 18 nov 2026 */
+const STATIONS={
+  metro:[
+    [-12.2069537,-76.9335222,'Villa El Salvador'],[-12.195949,-76.9401366,'Parque Industrial'],
+    [-12.1823457,-76.9468845,'Pumacahua'],[-12.1687866,-76.9506099,'Villa María'],
+    [-12.1607603,-76.9565974,'María Auxiliadora'],[-12.1566917,-76.9652487,'San Juan'],
+    [-12.1508622,-76.9794918,'Atocongo'],[-12.1425884,-76.9910092,'Jorge Chávez'],
+    [-12.1348601,-76.9968576,'Ayacucho'],[-12.12686,-77.0002828,'Cabitos'],
+    [-12.110356,-77.0003817,'Angamos'],[-12.1006883,-77.001755,'San Borja Sur'],
+    [-12.0867325,-77.0037841,'La Cultura'],[-12.0747256,-77.0111132,'Arriola'],
+    [-12.0652802,-77.0123842,'Gamarra'],[-12.0545266,-77.0130623,'Miguel Grau'],
+    [-12.0460947,-77.0097644,'El Ángel'],[-12.041466,-77.0118992,'Presbítero Maestro'],
+    [-12.0277285,-77.0112038,'Caja de Agua'],[-12.0181034,-77.0027868,'Pirámide del Sol'],
+    [-12.0067742,-77.005493,'Los Jardines'],[-11.9960572,-77.0100059,'Los Postes'],
+    [-11.9849547,-77.0067756,'San Carlos'],[-11.9747322,-77.0001297,'San Martín'],
+    [-11.9682742,-76.9936547,'Santa Rosa'],[-11.9595662,-76.987438,'Bayóvar']
+  ],
+  metropl:[
+    [-11.8969464,-77.0376941,'Chimpu Ocllo'],[-11.9158536,-77.0482698,'Los Incas'],
+    [-11.9355628,-77.0566824,'Andrés Belaunde'],[-11.9469984,-77.0605316,'22 de Agosto'],
+    [-11.9627654,-77.0623422,'Universidad'],[-11.9805447,-77.0591961,'Terminal Naranjal'],
+    [-11.9987456,-77.0552032,'Independencia'],[-12.0065285,-77.0539793,'Tomás Valle'],
+    [-12.0240526,-77.0491082,'UNI'],[-12.0359677,-77.0436998,'Caquetá'],
+    [-12.0493222,-77.0327044,'Jirón de la Unión'],[-12.0522011,-77.0422599,'Quilca'],
+    [-12.052287,-77.032845,'Colmena'],[-12.0576509,-77.0417902,'España'],
+    [-12.0685302,-77.0321386,'Estadio Nacional'],[-12.0769597,-77.028839,'México'],
+    [-12.0824136,-77.0265799,'Canadá'],[-12.0893542,-77.0235184,'Javier Prado'],
+    [-12.0966099,-77.0249873,'Canaval y Moreyra'],[-12.1026563,-77.0273261,'Aramburú'],
+    [-12.115,-77.025,'Angamos'],[-12.1251887,-77.024196,'Benavides'],
+    [-12.1293792,-77.0228415,'28 de Julio'],[-12.13594,-77.0186746,'Plaza de Flores'],
+    [-12.1401574,-77.0177904,'Balta'],[-12.1484921,-77.0201384,'Bulevar'],
+    [-12.1595233,-77.0189244,'Escuela Militar'],[-12.1730247,-77.0151099,'Rosario de Villa'],
+    [-12.1791136,-77.0098493,'Terminal Matellini']
+  ]
+};
+
+/* fare = S/ por viaje (adulto), según fuente oficial */
+const MODES=[
+  {id:'walk',name:'Caminata',icon:'🚶',profile:'foot',speed:4.5,wait:0,fare:0,co2:0,max:5,
+   coverage:'free',src:null,pros:['Sin costo ni emisiones','Solo práctico en trayectos cortos']},
+  {id:'bike',name:'Bicicleta',icon:'🚲',profile:'bike',speed:15,wait:0,fare:0,co2:0,max:15,
+   coverage:'free',src:null,pros:['Sin costo ni emisiones','Depende de ciclovías y seguridad vial']},
+  {id:'metro',name:'Metro de Lima (L1)',icon:'🚇',speed:30,wait:6,fare:1.50,co2:0.02991,
+   coverage:'metro',src:SRC.metro,pros:['Bajo CO₂e y sin tráfico','Cobertura limitada a su línea']},
+  {id:'metropolitano',name:'Metropolitano',icon:'🚎',speed:26,wait:8,fare:3.20,co2:0.10151,
+   coverage:'metropl',src:SRC.metropl,pros:['Carril exclusivo, tiempo predecible','Solo en su eje Norte–Sur']},
+  {id:'corredor',name:'Corredor complementario',icon:'🚍',speed:20,wait:8,fare:2.43,co2:0.10151,
+   coverage:null,src:null,pros:['Carril exclusivo en tramos','Cobertura limitada a sus rutas']}
+];
+
+const WEIGHTS=[.4,.3,.3];
+const SECTIONS=['inicio','adonde','recomendaciones'];
+let shown=false,calcToken=0,retryCount=0,mapReady=false;
+let map,originMarker,destMarker,routeLayer;
+let originPoint=null,destPoint=null;
+let routeData={},routeGeoJSON=null;
+let autoTimer=null,watchID=null,lastTrackedPoint=null,nativeStarted=false;
+let originLabel='',destLabel='';
+let suggestTimer=null,suggestToken=0,suggestions=[],suggestIndex=-1;
+
+const $=id=>document.getElementById(id);
+if(window.L&&L.Icon&&L.Icon.Default) L.Icon.Default.imagePath='vendor/leaflet/images/';
+
+/* ---------- Guía rápida: mismos 7 pasos de la app Android ---------- */
+const TUT_KEY='ecoruta.tutorial.v3';
+const TUT_STEPS=[
+  {section:'inicio',target:'#navInicio',wait:'tab:inicio',title:'Inicio',
+   text:'Esta pestaña explica qué hace la app, sus límites y las fuentes verificadas de tarifas y estaciones.'},
+  {section:'adonde',target:'#navAdonde',wait:'tab:adonde',title:'Adónde vas',
+   text:'Aquí eliges el destino. La ubicación real ya aparece como origen.'},
+  {section:'adonde',target:'#destination',wait:'search',title:'Buscar destino',
+   text:'Toca para escribir un lugar. Verás sugerencias reales de OpenStreetMap mientras escribes.'},
+  {section:'adonde',target:'#chips',wait:'destination',title:'Atajos rápidos',
+   text:'Toca Plaza Mayor, UNMSM o Miraflores para cargar un destino al instante.'},
+  {section:'adonde',target:'#map',wait:'destination',title:'Mapa',
+   text:'Toca el mapa para fijar un destino o arrastra el marcador para ajustarlo.'},
+  {section:'adonde',target:'#roundTrip',wait:'roundtrip',title:'Ida y vuelta',
+   text:'Activa esta opción para ver tiempo, costo y emisiones también del regreso.'},
+  {section:'recomendaciones',target:'#navRecomendaciones',wait:'tab:recomendaciones',title:'Recomendaciones',
+   text:'Aquí ves la mejor opción y el porqué, usando tarifas oficiales y estaciones verificadas.'}
+];
+const NAV_IDS={inicio:'navInicio',adonde:'navAdonde',recomendaciones:'navRecomendaciones'};
+let currentSection='inicio';
+let tutActive=false,tutIndex=0,tutTargetEl=null,tutSwitching=false,tutPositionTimer=null;
+let locState='idle',locStarted=false;
+
+function notifyTutorial(action){
+  try{ if(window.EcoRutaNav&&window.EcoRutaNav.tutorialAction) window.EcoRutaNav.tutorialAction(action); }catch(e){}
+  if(tutActive&&!tutSwitching){
+    const step=TUT_STEPS[tutIndex];
+    if(step&&step.wait===action) setTimeout(()=>advanceTutorial(),60);
+  }
+}
+const fmt=(n,dg=1)=>new Intl.NumberFormat('es-PE',{maximumFractionDigits:dg}).format(n);
+const fmtMin=n=>n<60?n+' min':Math.floor(n/60)+' h '+(n%60)+' min';
+const safe=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short=s=>s?s.split(',').slice(0,3).join(', '):'';
+function normalizeQuery(text){
+  const q=String(text||'').trim();
+  if(/plaza\s+(de\s+armas|mayor)/i.test(q)&&/lima/i.test(q)) return 'Plaza Mayor de Lima, Cercado de Lima, Peru';
+  return q;
+}
+function placeLabel(x){ return short(x.display_name)||x.name||(x.type||'Lugar'); }
+function placeIcon(x){
+  const t=String(x.type||'');
+  if(/square|park|garden|museum|university|college|train|bus_station|bus_stop/i.test(t)) return '📌';
+  if(/administrative|suburb|neighbourhood|quarter/i.test(t)) return '🏙️';
+  return '📍';
+}
+function hideSuggestions(){
+  $('suggest').classList.add('hidden');
+  $('suggest').innerHTML='';
+  $('destination').setAttribute('aria-expanded','false');
+  suggestIndex=-1;
+}
+function renderSuggestions(items){
+  const box=$('suggest');
+  if(!items.length){
+    box.innerHTML='<div class="suggest-empty">No encontramos lugares con ese texto. Prueba con otro nombre.</div>';
+  }else{
+    box.innerHTML='<div class="suggest-head">Lugares reales encontrados</div>'+items.map((x,i)=>
+      '<button type="button" class="suggest-item" role="option" data-index="'+i+'">'+
+        '<span class="s-ico" aria-hidden="true">'+placeIcon(x)+'</span>'+
+        '<span><strong>'+safe(placeLabel(x))+'</strong><small>'+safe(x.display_name||'')+'</small></span>'+
+      '</button>').join('');
+  }
+  box.classList.remove('hidden');
+  $('destination').setAttribute('aria-expanded','true');
+  suggestIndex=-1;
+}
+async function fetchSuggestions(text){
+  const token=++suggestToken;
+  const q=normalizeQuery(text);
+  if(q.length<2){ hideSuggestions(); return; }
+  const box=$('suggest');
+  box.innerHTML='<div class="suggest-loading">Buscando lugares reales…</div>';
+  box.classList.remove('hidden');
+  $('destination').setAttribute('aria-expanded','true');
+  try{
+    const url=NOMINATIM+'search?format=jsonv2&limit=7&countrycodes=pe&bounded=1'+
+      '&viewbox=-77.20%2C-11.75%2C-76.92%2C-12.30&addressdetails=1&q='+encodeURIComponent(q);
+    const r=await fetch(url,{headers:{'Accept':'application/json'}});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    if(token!==suggestToken) return;
+    const seen=new Set();
+    suggestions=j.filter(x=>x.lat&&x.lon&&x.display_name&&!seen.has(x.display_name)&&seen.add(x.display_name)).slice(0,6);
+    renderSuggestions(suggestions);
+  }catch(err){
+    console.error(err);
+    if(token===suggestToken) hideSuggestions();
+  }
+}
+function moveSuggestion(step){
+  const items=[...document.querySelectorAll('.suggest-item')];
+  if(!items.length) return;
+  suggestIndex=(suggestIndex+step+items.length)%items.length;
+  items.forEach((el,i)=>el.classList.toggle('active',i===suggestIndex));
+  items[suggestIndex].scrollIntoView({block:'nearest'});
+}
+function chooseSuggestion(i){
+  const s=suggestions[i];
+  if(!s) return;
+  clearTimeout(autoTimer);
+  const ll={lat:parseFloat(s.lat),lng:parseFloat(s.lon)};
+  const label=placeLabel(s);
+  $('destination').value=label;
+  $('destText').textContent=label;
+  hideSuggestions();
+  notifyTutorial('destination');
+  setDestinationFromLatLng(ll,true,label);
+}
+function msg(text,type){const el=$('msg');el.textContent=text||'';el.className='msg'+(text?' '+(type||'info'):'');}
+function distM(a,b){
+  const R=6371000,rad=x=>x*Math.PI/180;
+  const dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng);
+  const s=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+function nearest(pt,arr){
+  if(!pt) return {km:Infinity,name:''};
+  let best={km:Infinity,name:''};
+  for(const s of arr){
+    const km=distM(pt,{lat:s[0],lng:s[1]})/1000;
+    if(km<best.km) best={km,name:s[2]};
+  }
+  return best;
+}
+
+function syncNav(id){
+  Object.keys(NAV_IDS).forEach(sec=>{
+    const el=$(NAV_IDS[sec]); if(!el) return;
+    const on=sec===id;
+    el.classList.toggle('active',on);
+    if(on) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current');
+  });
+}
+function showSection(id,opts={}){
+  if(!SECTIONS.includes(id)) id='inicio';
+  SECTIONS.forEach(s=>$(s).classList.toggle('active',s===id));
+  currentSection=id;
+  syncNav(id);
+  if(!opts.silent){
+    try{ history[opts.push?'pushState':'replaceState'](null,'','#'+id); }catch(e){}
+    notifyTutorial('tab:'+id);
+  }
+  try{ if(window.EcoRutaNav&&window.EcoRutaNav.onSection) window.EcoRutaNav.onSection(id); }catch(e){}
+  if(id!=='adonde') hideSuggestions();
+  if(id==='adonde'){
+    if(!mapReady) initMap();
+    else if(map) setTimeout(()=>map.invalidateSize(),80);
+  }
+  if(!opts.noScroll) window.scrollTo({top:0,behavior:opts.instant?'auto':'smooth'});
+}
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{
+  const id=b.dataset.goto;
+  if(window.EcoRutaNav&&window.EcoRutaNav.go) window.EcoRutaNav.go(id);
+  else showSection(id,{push:true});
+}));
+window.addEventListener('hashchange',()=>{
+  const id=(location.hash||'#inicio').replace(/^#/,'');
+  if(SECTIONS.includes(id)&&id!==currentSection) showSection(id,{silent:true,instant:true});
+});
+document.querySelectorAll('[data-scroll]').forEach(b=>b.addEventListener('click',()=>{
+  const el=$(b.dataset.scroll); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}));
+
+async function geocode(text){
+  try{
+    const q=normalizeQuery(text);
+    const url=NOMINATIM+'search?format=jsonv2&limit=1&countrycodes=pe&bounded=1'+
+      '&viewbox=-77.20%2C-11.75%2C-76.92%2C-12.30&q='+encodeURIComponent(q);
+    const r=await fetch(url,{headers:{'Accept':'application/json'}});
+    if(!r.ok) return null;
+    const j=await r.json();
+    return j.length?{lat:parseFloat(j[0].lat),lng:parseFloat(j[0].lon)}:null;
+  }catch(err){ console.error(err); return null; }
+}
+async function reverseGeocode(ll){
+  try{
+    const r=await fetch(NOMINATIM+'reverse?format=jsonv2&zoom=18&lat='+ll.lat+'&lon='+ll.lng,{headers:{'Accept':'application/json'}});
+    if(!r.ok) return '';
+    const j=await r.json();
+    return j.display_name||'';
+  }catch(err){ console.error(err); return ''; }
+}
+async function getRoute(profile,a,b){
+  const url=OSRM[profile]+a.lng+','+a.lat+';'+b.lng+','+b.lat+'?overview=full&geometries=geojson';
+  try{
+    const r=await fetch(url);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    if(!j.routes||!j.routes.length) throw new Error('Sin ruta');
+    const rt=j.routes[0];
+    return {km:rt.distance/1000,minutes:rt.duration/60,geojson:{type:'Feature',properties:{},geometry:rt.geometry},real:true};
+  }catch(err){
+    if(profile==='foot') throw err;
+    const r=await fetch(OSRM_FALLBACK+a.lng+','+a.lat+';'+b.lng+','+b.lat+'?overview=full&geometries=geojson');
+    const j=await r.json();
+    if(!j.routes||!j.routes.length) throw new Error('Sin ruta');
+    const rt=j.routes[0];
+    return {km:rt.distance/1000,minutes:rt.duration/60,geojson:{type:'Feature',properties:{},geometry:rt.geometry},real:true};
+  }
+}
+
+function setMarker(which,ll){
+  if(which==='origin'){
+    originPoint=ll;
+    if(!map) return;
+    if(!originMarker){
+      originMarker=L.marker([ll.lat,ll.lng],{draggable:false,title:'Tu ubicación (GPS)'}).addTo(map);
+      originMarker.bindPopup('Tu ubicación actual');
+    } else originMarker.setLatLng([ll.lat,ll.lng]);
+  }else{
+    destPoint=ll;
+    if(!map) return;
+    if(!destMarker){
+      destMarker=L.marker([ll.lat,ll.lng],{draggable:true,title:'Arrastra para mover el destino'}).addTo(map);
+      destMarker.bindPopup('Tu destino');
+      destMarker.on('dragend',()=>setDestinationFromLatLng(destMarker.getLatLng(),true));
+    } else destMarker.setLatLng([ll.lat,ll.lng]);
+  }
+}
+function drawRoute(){
+  if(!map||!routeGeoJSON) return;
+  if(routeLayer) map.removeLayer(routeLayer);
+  routeLayer=L.geoJSON(routeGeoJSON,{style:{color:'#087f5b',weight:5,opacity:.85}}).addTo(map);
+  map.fitBounds(routeLayer.getBounds(),{padding:[24,24]});
+}
+
+function calcMode(m,trips){
+  const real=m.profile?routeData[m.profile]:null;
+  const km=real?real.km:(Number($('distance').value)||0);
+  const min=real?real.minutes:(km/m.speed*60+m.wait);
+  let reachable=true,reach='No depende de estaciones',reason='',a=null,b=null;
+  if(m.coverage==='metro'||m.coverage==='metropl'){
+    const lim=m.coverage==='metro'?2.5:2.0;
+    a=nearest(originPoint,STATIONS[m.coverage]);
+    b=nearest(destPoint,STATIONS[m.coverage]);
+    reachable=a.km<=lim&&b.km<=lim;
+    if(reachable){
+      reach='Cobertura verificada: '+a.name+' ('+fmt(a.km)+' km del origen) y '+b.name+' ('+fmt(b.km)+' km del destino)';
+    }else{
+      reason='No llega a tu ruta: '+fmt(a.km)+' km desde '+a.name+' y '+fmt(b.km)+' km hasta '+b.name+' (límite '+lim+' km)';
+    }
+  }else if(m.coverage===null){
+    reachable=false;
+    reason='Sin datos públicos verificables de cobertura estación por estación; no se recomienda.';
+  }
+  return {...m,km,min:min*trips,minOne:min,cost:m.fare*trips,co2total:m.co2*km*trips,
+          real:!!real,practical:!m.max||km<=m.max,reachable,reach,reason,nearA:a,nearB:b};
+}
+function norm(x,arr){const mn=Math.min(...arr),mx=Math.max(...arr);return mx===mn?0:(x-mn)/(mx-mn);}
+function recommend(rs){
+  const ok=rs.filter(r=>r.practical&&r.reachable);
+  if(!ok.length) return null;
+  const T=ok.map(r=>r.minOne),C=ok.map(r=>r.cost),E=ok.map(r=>r.co2total);
+  const scored=ok.map(r=>({r,s:WEIGHTS[0]*norm(r.minOne,T)+WEIGHTS[1]*norm(r.cost,C)+WEIGHTS[2]*norm(r.co2total,E)}));
+  scored.sort((a,b)=>a.s-b.s);
+  return {best:scored[0].r,ranked:scored.map(x=>x.r)};
+}
+
+function render(){
+  const trips=$('roundTrip').checked?2:1;
+  const rs=MODES.map(m=>calcMode(m,trips));
+  const rec=recommend(rs),best=rec?rec.best:null;
+  const avail=rs.filter(r=>r.practical&&r.reachable);
+  const noAvail=rs.filter(r=>!r.practical||!r.reachable);
+
+  $('cards').innerHTML=avail.length?avail.map(m=>{
+    const src=m.src?'<a class="src" href="'+safe(m.src)+'" target="_blank" rel="noopener noreferrer">Ver tarifa oficial ↗</a>':'<span class="src">Sin costo</span>';
+    return '<article class="mode '+(best&&best.id===m.id?'best':'')+'">'+
+      '<div class="head"><span class="ico">'+m.icon+'</span><div><h3>'+safe(m.name)+'</h3>'+
+      '<p>'+(m.real?'Distancia y tiempo reales de ruta':'Tiempo estimado · distancia vial')+'</p></div>'+
+      (best&&best.id===m.id?'<span class="star">★ Recomendada</span>':'')+'</div>'+
+      '<div class="values">'+
+        '<div><strong>'+fmtMin(Math.round(m.min))+'</strong><small>'+(m.real?'Tiempo real':'Tiempo aprox.')+'</small></div>'+
+        '<div><strong>S/ '+m.cost.toFixed(2)+'</strong><small>'+(m.fare?'Tarifa oficial':'Sin costo')+'</small></div>'+
+        '<div><strong>'+fmt(m.co2total,2)+' kg</strong><small>CO₂e</small></div>'+
+      '</div>'+
+      '<div class="dist">'+fmt(m.km)+' km por tramo'+(trips===2?' · ida y vuelta':' · solo ida')+'</div>'+
+      (m.nearA?'<div class="coverage">✓ '+safe(m.reach)+'</div>':'')+
+      '<p class="pros"><b>＋</b> '+safe(m.pros[0])+'<br><b>－</b> '+safe(m.pros[1])+'</p>'+src+
+    '</article>';
+  }).join(''):'<div class="empty"><h2>Sin opciones verificadas</h2><p>Ningún medio con tarifa oficial y cobertura comprobada llega a este destino. Puedes caminar o usar bicicleta si la distancia es corta, o consultar la ATU para otras rutas.</p></div>';
+
+  $('unavailable').innerHTML=noAvail.length?'<h3>No incluidas en esta ruta</h3><ul>'+noAvail.map(m=>
+      '<li><b>'+safe(m.name)+':</b> '+(m.reason||'Poco práctico por la distancia ('+fmt(m.km)+' km).')+'</li>'
+    ).join('')+'</ul>':'';
+
+  $('emptyAdonde').classList.add('hidden');
+  $('routeResults').classList.remove('hidden');
+
+  if(best){
+    $('rec').innerHTML='<div class="kick">RECOMENDACIÓN CON DATOS VERIFICADOS</div>'+
+      '<div class="main">'+best.icon+' '+safe(best.name)+'</div>'+
+      '<div class="stats">'+fmtMin(Math.round(best.min))+' · S/ '+best.cost.toFixed(2)+' · '+fmt(best.co2total,2)+' kg CO₂e</div>';
+
+    const minCost=Math.min(...avail.map(r=>r.cost));
+    const minTime=Math.min(...avail.map(r=>r.minOne));
+    const minCo2=Math.min(...avail.map(r=>r.co2total));
+    const why=[];
+    if(best.nearA) why.push('<b>Sí llega a tu viaje:</b> '+safe(best.reach)+'.');
+    else why.push('<b>Sin estaciones necesarias:</b> es puerta a puerta.');
+    if(best.cost<=minCost+.001) why.push(best.cost===0?'<b>No tiene costo</b> para el pasajero.':'Es la <b>más económica</b>: S/ '+best.cost.toFixed(2)+' por persona, tarifa publicada por la fuente oficial.');
+    if(best.minOne<=minTime+.01) why.push('Es la <b>más rápida</b> de las opciones válidas: '+fmtMin(Math.round(best.minOne))+' por tramo.');
+    if(best.co2total<=minCo2+.001) why.push('Deja la <b>menor huella de carbono</b>: '+fmt(best.co2total,2)+' kg CO₂e.');
+    if(!why.some(x=>x.includes('más económica')||x.includes('más rápida')||x.includes('menor huella')))
+      why.push('Es la que <b>mejor equilibra</b> tiempo, costo y emisiones en tu viaje.');
+    why.push('Se comparó '+rec.ranked.length+(rec.ranked.length===1?' opción':' opciones')+' sobre '+fmt(best.km)+' km de distancia real.');
+    if(!best.real) why.push('Su tiempo es estimado: las APIs gratuitas no entregan itinerarios de transporte público en vivo.');
+    $('why').innerHTML=why.map(w=>'<li>'+w+'</li>').join('');
+
+    $('alts').innerHTML=rec.ranked.slice(1,3).map(m=>
+      '<div class="alt"><span>'+m.icon+' '+safe(m.name)+'</span><strong>'+fmtMin(Math.round(m.minOne))+' · S/ '+m.cost.toFixed(2)+'</strong></div>'
+    ).join('')||'<div class="alt">No hay otras opciones verificadas para esta distancia.</div>';
+
+    $('emptyRec').classList.add('hidden');
+    $('recPanel').classList.remove('hidden');
+  }else{
+    $('recPanel').classList.add('hidden');
+    $('emptyRec').classList.remove('hidden');
+  }
+  shown=true;
+  if(mapReady) drawRoute();
+}
+
+function hideResults(){
+  $('routeResults').classList.add('hidden');
+  $('emptyAdonde').classList.remove('hidden');
+  $('recPanel').classList.add('hidden');
+  $('emptyRec').classList.remove('hidden');
+  shown=false;
+  if(routeLayer&&map){ map.removeLayer(routeLayer); routeLayer=null; }
+}
+
+async function calculateRealRoutes(){
+  if(!originPoint||!destPoint) return false;
+  const token=++calcToken;
+  try{
+    const [bike,foot]=await Promise.all([
+      getRoute('bike',originPoint,destPoint),
+      getRoute('foot',originPoint,destPoint)
+    ]);
+    if(token!==calcToken) return false;
+    retryCount=0;
+    routeData={bike,foot};
+    routeGeoJSON=bike.geojson;
+    $('distance').value=bike.km.toFixed(1);
+    $('distText').innerHTML='Distancia: <b>'+fmt(bike.km)+' km</b> (ruta real)';
+    msg('','');
+    return true;
+  }catch(err){
+    console.error(err);
+    if(token===calcToken){
+      if(retryCount<2){
+        retryCount++;
+        msg('No se pudo calcular la ruta. Reintentando…','info');
+        setTimeout(()=>calculateRealRoutes().then(ok=>{if(ok)render();}),2500);
+      }else msg('No se pudo calcular la ruta. Revisa tu conexión; tu ubicación sí se está obteniendo.','info');
+    }
+    return false;
+  }
+}
+async function scheduleAuto(){
+  clearTimeout(autoTimer);
+  autoTimer=setTimeout(async()=>{
+    if(!originPoint||!destPoint) return;
+    const ok=await calculateRealRoutes();
+    if(ok) render();
+  },500);
+}
+
+function setLocState(state,detail){
+  locState=state;
+  const bar=$('locbar'),btn=$('locBtn'),demo=$('locDemo'),title=$('locTitle'),text=$('locText');
+  if(!bar) return;
+  bar.dataset.state = state==='denied'||state==='unsupported'?'err':(state==='timeout'?'warn':(state==='ok'?'ok':'idle'));
+  btn.classList.remove('hidden');
+  demo.classList.add('hidden');
+  btn.disabled=false;
+  switch(state){
+    case 'locating':
+      title.textContent='Obteniendo tu ubicación…';
+      text.textContent='Acepta el permiso del navegador si aparece.';
+      btn.textContent='…'; btn.disabled=true; break;
+    case 'ok':
+      title.textContent='Ubicación lista';
+      text.textContent=detail||originLabel||'Usando tu GPS como origen.';
+      btn.textContent='Actualizar'; break;
+    case 'denied':
+      title.textContent='Ubicación bloqueada';
+      text.textContent='Activa el permiso de ubicación en tu navegador y vuelve a intentarlo.';
+      btn.textContent='Reintentar'; demo.classList.remove('hidden'); break;
+    case 'timeout':
+      title.textContent='No se pudo obtener la ubicación';
+      text.textContent='Revisa tu conexión o inténtalo de nuevo.';
+      btn.textContent='Reintentar'; demo.classList.remove('hidden'); break;
+    case 'unsupported':
+      title.textContent='Ubicación no disponible';
+      text.textContent='Este navegador no permite geolocalización. Puedes probar con Lima Centro.';
+      btn.classList.add('hidden'); demo.classList.remove('hidden'); break;
+    case 'demo':
+      title.textContent='Ubicación de ejemplo';
+      text.textContent='Lima Centro (demo). Puedes activar tu GPS real cuando quieras.';
+      btn.textContent='Usar mi GPS'; break;
+    default:
+      title.textContent='Activa tu ubicación';
+      text.textContent='Usa tu posición real como origen del viaje.';
+      btn.textContent='Activar GPS';
+  }
+}
+
+async function applyLocation(pos){
+  const lat=pos.coords.latitude,lng=pos.coords.longitude;
+  const ll={lat,lng};
+  if(lastTrackedPoint&&distM(lastTrackedPoint,ll)<=50){
+    if(locState!=='ok') setLocState('ok',originLabel);
+    return;
+  }
+  lastTrackedPoint=ll;
+  setMarker('origin',ll);
+  if(map&&!destPoint) map.setView([lat,lng],14);
+  setLocState('ok','Ubicación actual');
+  const addr=await reverseGeocode(ll);
+  originLabel=short(addr)||(lat.toFixed(5)+', '+lng.toFixed(5));
+  $('origin').value=addr||originLabel;
+  $('originText').textContent=originLabel;
+  setLocState('ok',originLabel);
+  if(destPoint){ scheduleAuto(); if(shown) render(); }
+}
+
+function startLocationWatch(force){
+  if(window.EcoRutaNative&&typeof window.EcoRutaNative.start==='function'){
+    if(nativeStarted) return;
+    nativeStarted=true;
+    window.onNativeLocation=(lat,lng,acc,t)=>applyLocation({coords:{latitude:lat,longitude:lng,accuracy:acc||0},timestamp:t});
+    try{
+      const raw=window.EcoRutaNative.getLast?window.EcoRutaNative.getLast():'';
+      const last=raw?JSON.parse(raw):null;
+      if(last) window.onNativeLocation(last.lat,last.lng,last.acc,last.t);
+      window.EcoRutaNative.start();
+    }catch(err){ console.error('GPS nativo:',err); msg('No se pudo iniciar la ubicación.','info'); }
+    return;
+  }
+  if(!navigator.geolocation){ setLocState('unsupported'); return; }
+  if(watchID!==null&&!force) return;
+  if(force&&watchID!==null){ try{ navigator.geolocation.clearWatch(watchID); }catch(e){} watchID=null; }
+  locStarted=true;
+  setLocState('locating');
+  try{
+    watchID=navigator.geolocation.watchPosition(pos=>{
+      setLocState('ok','Ubicación actual');
+      applyLocation(pos);
+    },err=>{
+      console.error('GPS web:',err);
+      if(err.code===1){
+        try{ if(watchID!==null) navigator.geolocation.clearWatch(watchID); }catch(e){}
+        watchID=null;
+        setLocState('denied');
+        msg('Permiso de ubicación denegado. Actívalo en tu navegador o usa la ubicación de ejemplo.','info');
+      }else if(err.code===2){
+        setLocState('unsupported');
+      }else{
+        setLocState('timeout');
+        msg('No se pudo obtener tu ubicación en este momento.','info');
+      }
+    },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  }catch(err){
+    console.error(err);
+    setLocState('unsupported');
+  }
+}
+
+function useDemoLocation(){
+  try{ if(watchID!==null){ navigator.geolocation.clearWatch(watchID); watchID=null; } }catch(e){}
+  const ll={...LIMA};
+  lastTrackedPoint=null;
+  originPoint=ll;
+  originLabel='Lima Centro (demo)';
+  $('origin').value='Lima Centro, Lima, Perú';
+  $('originText').textContent=originLabel;
+  setMarker('origin',ll);
+  if(map) map.setView([ll.lat,ll.lng],14);
+  setLocState('demo');
+  if(destPoint){ scheduleAuto(); if(shown) render(); }
+}
+
+async function initLocation(){
+  if(window.EcoRutaNative&&typeof window.EcoRutaNative.start==='function'){ startLocationWatch(); return; }
+  if(!navigator.geolocation){ setLocState('unsupported'); return; }
+  if(navigator.permissions&&navigator.permissions.query){
+    try{
+      const p=await navigator.permissions.query({name:'geolocation'});
+      p.onchange=()=>{
+        if(p.state==='granted') startLocationWatch();
+        else if(p.state==='denied') setLocState('denied');
+      };
+      if(p.state==='granted'){ startLocationWatch(); return; }
+      if(p.state==='denied'){ setLocState('denied'); return; }
+    }catch(e){}
+  }
+  setLocState('idle');
+}
+$('locBtn').addEventListener('click',()=>startLocationWatch(locState==='ok'||locState==='demo'));
+$('locDemo').addEventListener('click',useDemoLocation);
+
+async function setDestinationFromLatLng(ll,keepInput,labelOverride){
+  setMarker('destination',ll);
+  const addr=await reverseGeocode(ll);
+  destLabel=labelOverride||short(addr)||(ll.lat.toFixed(5)+', '+ll.lng.toFixed(5));
+  if(!keepInput) $('destination').value=addr||destLabel;
+  $('destText').textContent=destLabel;
+  scheduleAuto();
+}
+
+function initMap(){
+  if(mapReady) return;
+  try{
+    mapReady=true;
+    map=L.map('map').setView(LIMA,12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+    map.on('click',ev=>{ setDestinationFromLatLng({lat:ev.latlng.lat,lng:ev.latlng.lng}); notifyTutorial('destination'); });
+    if(originPoint) setMarker('origin',originPoint);
+    if(destPoint) setMarker('destination',destPoint);
+    drawRoute();
+  }catch(err){
+    console.error(err);
+    $('map').innerHTML='<div class="map-loading">No se pudo cargar el mapa. Revisa tu conexión.</div>';
+  }
+}
+
+/* ---------- Guía rápida: lógica del tutorial ---------- */
+function tutorialSeen(){
+  try{ return localStorage.getItem(TUT_KEY)==='done'; }catch(e){ return true; }
+}
+function markTutorialSeen(){
+  try{ localStorage.setItem(TUT_KEY,'done'); }catch(e){}
+}
+function tutorialTarget(step){
+  if(!step) return null;
+  let el=document.querySelector(step.target);
+  if(!el) return null;
+  if(step.target==='#roundTrip') el=el.closest('.toggle')||el;
+  return el;
+}
+function positionTutorial(){
+  if(!tutActive) return;
+  const tip=$('tutTip'),spot=$('tutSpot');
+  const r=tutTargetEl?tutTargetEl.getBoundingClientRect():null;
+  if(!r||(!r.width&&!r.height)){ spot.style.display='none'; return; }
+  const pad=6;
+  spot.style.display='block';
+  spot.style.left=(r.left-pad)+'px';
+  spot.style.top=(r.top-pad)+'px';
+  spot.style.width=(r.width+pad*2)+'px';
+  spot.style.height=(r.height+pad*2)+'px';
+  tip.style.visibility='hidden';
+  const tw=tip.offsetWidth,th=tip.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;
+  const gap=14;
+  let top;
+  const nearBottom=r.top>vh*.72;
+  if(nearBottom) top=r.top-th-gap;
+  else if(r.bottom+th+gap<vh-80) top=r.bottom+gap;
+  else if(r.top-th-gap>70) top=r.top-th-gap;
+  else top=Math.max(74,vh-th-96);
+  top=Math.max(70,Math.min(top,vh-th-82));
+  const left=Math.max(14,Math.min(r.left+r.width/2-tw/2,vw-tw-14));
+  tip.style.left=left+'px';
+  tip.style.top=top+'px';
+  tip.style.visibility='visible';
+}
+function scheduleTutorialPosition(){
+  if(!tutActive) return;
+  clearTimeout(tutPositionTimer);
+  tutPositionTimer=setTimeout(positionTutorial,80);
+}
+function showTutorialStep(){
+  if(!tutActive) return;
+  const step=TUT_STEPS[tutIndex];
+  if(!step){ finishTutorial(true); return; }
+  tutSwitching=true;
+  if(currentSection!==step.section){
+    showSection(step.section,{silent:true,noScroll:true,instant:true});
+  }
+  tutSwitching=false;
+  $('tutStep').textContent=(tutIndex+1)+' de '+TUT_STEPS.length;
+  $('tutTitle').textContent=step.title;
+  $('tutText').textContent=step.text;
+  $('tutNext').textContent=tutIndex===TUT_STEPS.length-1?'Listo':'Siguiente';
+  tutTargetEl=tutorialTarget(step);
+  clearTimeout(tutPositionTimer);
+  if(tutTargetEl){
+    const r=tutTargetEl.getBoundingClientRect();
+    if(r.top<74||r.bottom>window.innerHeight-86){
+      try{ tutTargetEl.scrollIntoView({block:'center',behavior:'auto'}); }catch(e){}
+    }
+  }
+  setTimeout(positionTutorial,60);
+  setTimeout(positionTutorial,380);
+}
+function startTutorial(){
+  if(tutActive) return;
+  tutActive=true; tutIndex=0;
+  $('tutorial').classList.remove('hidden');
+  showTutorialStep();
+}
+function advanceTutorial(){
+  if(!tutActive) return;
+  if(tutIndex>=TUT_STEPS.length-1){ finishTutorial(true); return; }
+  tutIndex++;
+  showTutorialStep();
+}
+function finishTutorial(completed){
+  tutActive=false;
+  clearTimeout(tutPositionTimer);
+  $('tutorial').classList.add('hidden');
+  if(completed) markTutorialSeen();
+}
+$('guideBtn').addEventListener('click',()=>{ if(tutActive){ finishTutorial(true); } else { if(currentSection!=='inicio') showSection('inicio',{silent:true,noScroll:true,instant:true}); startTutorial(); } });
+document.querySelectorAll('[data-guide]').forEach(b=>b.addEventListener('click',()=>{ if(currentSection!=='inicio') showSection('inicio',{silent:true,noScroll:true,instant:true}); startTutorial(); }));
+$('tutSkip').addEventListener('click',()=>finishTutorial(true));
+$('tutNext').addEventListener('click',advanceTutorial);
+window.addEventListener('scroll',scheduleTutorialPosition,{passive:true});
+window.addEventListener('resize',scheduleTutorialPosition);
+
+$('clearDest').addEventListener('click',()=>{ $('destination').value=''; hideSuggestions(); $('destination').dispatchEvent(new Event('input')); });
+$('chips').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-dest]');
+  if(!b) return;
+  hideSuggestions();
+  $('destination').value=b.dataset.dest;
+  $('destination').dispatchEvent(new Event('input'));
+  notifyTutorial('destination');
+});
+$('destination').addEventListener('focus',()=>notifyTutorial('search'));
+$('destination').addEventListener('input',()=>{
+  clearTimeout(autoTimer);
+  clearTimeout(suggestTimer);
+  routeData={};routeGeoJSON=null;
+  hideResults();
+  const text=$('destination').value.trim();
+  $('destText').textContent=text||'Todavía no elegiste destino';
+  if(!text){
+    destPoint=null;
+    if(destMarker&&map){ map.removeLayer(destMarker); destMarker=null; }
+    $('distance').value='';
+    $('distText').innerHTML='Distancia: <b>—</b>';
+    hideSuggestions();
+    return;
+  }
+  suggestTimer=setTimeout(()=>fetchSuggestions(text),320);
+  autoTimer=setTimeout(async()=>{
+    const g=await geocode(text);
+    if(g) setDestinationFromLatLng(g,true);
+  },650);
+});
+$('destination').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){ e.preventDefault(); moveSuggestion(1); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); moveSuggestion(-1); }
+  else if(e.key==='Enter'&&suggestIndex>=0){ e.preventDefault(); chooseSuggestion(suggestIndex); }
+  else if(e.key==='Escape'){ hideSuggestions(); }
+});
+$('suggest').addEventListener('mousedown',e=>{
+  const b=e.target.closest('.suggest-item');
+  if(!b) return;
+  e.preventDefault();
+  chooseSuggestion(Number(b.dataset.index));
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.search-wrap')) hideSuggestions();
+});
+$('roundTrip').addEventListener('change',()=>{
+  notifyTutorial('roundtrip');
+  if(shown) render();
+});
+
+(function initApp(){
+  const initial=(location.hash||'#inicio').replace(/^#/,'');
+  showSection(SECTIONS.includes(initial)?initial:'inicio',{silent:true,instant:true,noScroll:true});
+  initLocation();
+  try{ if(window.EcoRutaNav&&window.EcoRutaNav.ready) window.EcoRutaNav.ready(); }catch(e){}
+  const nativeShell=document.documentElement.classList.contains('native-shell');
+  if(!nativeShell&&!location.hash&&!tutorialSeen()){
+    setTimeout(()=>{ if(!tutActive) startTutorial(); },900);
+  }
+})();
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
